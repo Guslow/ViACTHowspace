@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Hello from ViACTHowspace</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      max-width: 800px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      line-height: 1.5;
+      color: #1f2933;
+    }
+    h1 {
+      color: #2563eb;
+    }
+    ul {
+      list-style: none;
+      padding-left: 0;
+    }
+    li {
+      margin: 0.25rem 0;
+    }
+    a {
+      color: #2563eb;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    .loading {
+      color: #6b7280;
+      font-style: italic;
+    }
+    .error {
+      color: #b91c1c;
+      font-weight: 600;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 0.1rem 0.4rem;
+      margin-left: 0.25rem;
+      border-radius: 999px;
+      background: #e5e7eb;
+      color: #4b5563;
+    }
+  </style>
+</head>
+<body>
+  <h1>Hello 👋</h1>
+  <p>This is a simple index page for the repository. Below is a list of files in the root of the repo:</p>
+
+  <p id="status" class="loading">Loading files from GitHub...</p>
+  <ul id="file-list"></ul>
+
+  <script>
+    // Configure this if you use another repo
+    const owner = "Guslow";
+    const repo = "ViACTHowspace";
+    const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/`;
+
+    const statusEl = document.getElementById("status");
+    const listEl = document.getElementById("file-list");
+
+    fetch(apiUrl)
+      .then(response => {
+        if (!response.ok) {
+          throw new Error("GitHub API error: " + response.status);
+        }
+        return response.json();
+      })
+      .then(items => {
+        statusEl.textContent = "";
+        if (!Array.isArray(items) || items.length === 0) {
+          statusEl.textContent = "No files found in this repository root.";
+          return;
+        }
+
+        items.forEach(item => {
+          const li = document.createElement("li");
+
+          const link = document.createElement("a");
+          // html_url points to the GitHub file page
+          link.href = item.html_url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = item.name;
+
+          li.appendChild(link);
+
+          const tag = document.createElement("span");
+          tag.className = "tag";
+          tag.textContent = item.type === "dir" ? "folder" : "file";
+          li.appendChild(tag);
+
+          listEl.appendChild(li);
+        });
+      })
+      .catch(err => {
+        console.error(err);
+        statusEl.textContent = "Could not load files from GitHub.";
+        statusEl.className = "error";
+      });
+  </script>
+</body>
+</html>
