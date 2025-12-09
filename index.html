@@ -21,11 +21,14 @@
       padding-left: 0;
     }
     li {
-      margin: 0.25rem 0;
+      margin: 0.35rem 0;
+      word-break: break-all;
     }
     a {
       color: #2563eb;
       text-decoration: none;
+      font-family: monospace;
+      font-size: 0.9rem;
     }
     a:hover {
       text-decoration: underline;
@@ -38,32 +41,23 @@
       color: #b91c1c;
       font-weight: 600;
     }
-    .tag {
-      display: inline-block;
-      font-size: 0.75rem;
-      padding: 0.1rem 0.4rem;
-      margin-left: 0.25rem;
-      border-radius: 999px;
-      background: #e5e7eb;
-      color: #4b5563;
-    }
   </style>
 </head>
 <body>
   <h1>Hello 👋</h1>
-  <p>This is a simple index page for the repository. Below is a list of files in the root of the repo:</p>
+  <p>Below is a list of file URLs from this repository (root folder):</p>
 
-  <p id="status" class="loading">Loading files from GitHub...</p>
-  <ul id="file-list"></ul>
+  <p id="status" class="loading">Loading URLs from GitHub...</p>
+  <ul id="url-list"></ul>
 
   <script>
-    // Configure this if you use another repo
+    // Set your repo here
     const owner = "Guslow";
-    const repo = "ViACTHowspace";
+    const repo  = "ViACTHowspace";
     const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/`;
 
     const statusEl = document.getElementById("status");
-    const listEl = document.getElementById("file-list");
+    const listEl = document.getElementById("url-list");
 
     fetch(apiUrl)
       .then(response => {
@@ -74,34 +68,40 @@
       })
       .then(items => {
         statusEl.textContent = "";
+
         if (!Array.isArray(items) || items.length === 0) {
-          statusEl.textContent = "No files found in this repository root.";
+          statusEl.textContent = "No items found in the repository root.";
           return;
         }
 
-        items.forEach(item => {
+        // If you ONLY want HTML files, keep this filter
+        const files = items.filter(item => item.type === "file" && item.name.endsWith(".html"));
+        // If you want all files, replace the line above with:
+        // const files = items.filter(item => item.type === "file");
+
+        if (files.length === 0) {
+          statusEl.textContent = "No matching files (e.g. .html) found.";
+          return;
+        }
+
+        files.forEach(item => {
           const li = document.createElement("li");
 
           const link = document.createElement("a");
-          // html_url points to the GitHub file page
+          // GitHub page URL for the file
           link.href = item.html_url;
           link.target = "_blank";
           link.rel = "noopener noreferrer";
-          link.textContent = item.name;
+          // Show the URL text itself
+          link.textContent = item.html_url;
 
           li.appendChild(link);
-
-          const tag = document.createElement("span");
-          tag.className = "tag";
-          tag.textContent = item.type === "dir" ? "folder" : "file";
-          li.appendChild(tag);
-
           listEl.appendChild(li);
         });
       })
       .catch(err => {
         console.error(err);
-        statusEl.textContent = "Could not load files from GitHub.";
+        statusEl.textContent = "Could not load URLs from GitHub.";
         statusEl.className = "error";
       });
   </script>
